@@ -1,6 +1,8 @@
-import type { NewUser } from "../../db/schema/users";
 import * as userRepository from "./user.repository";
-import { update } from "./user.repository";
+import type {
+  CreateUserInputtype,
+  UpdateUserInputtype,
+} from "./user.validation";
 
 export const getAllUsers = () => {
   return userRepository.findAll();
@@ -10,7 +12,7 @@ export const getUserById = (id: number) => {
   return userRepository.findById(id);
 };
 
-export const createUser = async (payload: NewUser) => {
+export const createUser = async (payload: CreateUserInputtype) => {
   const existing = await userRepository.findByEmail(payload.email);
   if (existing) {
     return { ok: false as const, error: "Email already in use" };
@@ -20,7 +22,10 @@ export const createUser = async (payload: NewUser) => {
   return { ok: true as const, data: user };
 };
 
-export const updateUser = async (id: number, payload: Partial<NewUser>) => {
+export const updateUser = async (
+  id: number,
+  payload: Partial<UpdateUserInputtype>,
+) => {
   const existing = await userRepository.findById(id);
   if (!existing) {
     return {
